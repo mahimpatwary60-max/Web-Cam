@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: camphantom
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      # --- set these in the Render dashboard (sync: false asks for them on deploy) ---
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASS
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_IDS
+        sync: false
+      # PUBLIC_URL is filled automatically from Render's https URL.
+      # Uncomment and set it only if you attach a custom domain:
+      # - key: PUBLIC_URL
+      #   value: https://your-domain.com
+      - key: FREE_LINKS_PER_DAY
+        value: "3"
+      - key: MAX_CAPTURE_SECONDS
+        value: "60"
+
+# ---------------------------------------------------------------------------
+# Persistent storage (optional, needs a paid instance — free plan has no disk)
+# Without a disk, data/camphantom.db and saved media are lost on every deploy
+# or restart (captures are still delivered to Telegram right away).
+#
+# On a paid plan add the disk below and set DATA_DIR=/var/data:
+#
+#    disk:
+#      name: camphantom-data
+#      mountPath: /var/data
+#      sizeGB: 1
+#
+# and in envVars:
+#      - key: DATA_DIR
+#        value: /var/data
+# ---------------------------------------------------------------------------
