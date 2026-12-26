@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CamPhantom — Admin</title>
+<style>
+  :root{ color-scheme: dark; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0a0e16;color:#e6ecf5}
+  .hidden{display:none !important}
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-card{width:100%;max-width:360px;background:#111827;border:1px solid #1f2a3d;border-radius:16px;padding:26px}
+  .login-card h1{font-size:18px;margin:0 0 4px}
+  .login-card p{font-size:12.5px;color:#8b9bb4;margin:0 0 18px}
+  input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid #24314a;background:#0d1524;color:#e6ecf5;font-size:14px;margin-bottom:10px;outline:none}
+  input:focus{border-color:#3b82f6}
+  .btn{appearance:none;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;padding:11px 16px;font-size:14px;cursor:pointer}
+  .btn:hover{background:#1d4ed8}
+  .btn.ghost{background:#1b2537;color:#cbd5e1}
+  .btn.small{padding:6px 10px;font-size:12px;border-radius:8px}
+  .err{color:#f87171;font-size:12.5px;min-height:16px;margin-top:4px}
+  .shell{display:flex;min-height:100vh}
+  .side{width:210px;background:#0d131f;border-right:1px solid #16203a;padding:18px 12px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+  .brand{font-weight:800;font-size:15px;letter-spacing:.3px;padding:6px 10px 16px;color:#7dd3fc}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav button{text-align:left;background:transparent;border:0;color:#9fb0c8;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13.5px}
+  .nav button:hover{background:#141d30;color:#e6ecf5}
+  .nav button.active{background:#1c2a45;color:#fff}
+  .side .spacer{flex:1}
+  .main{flex:1;padding:22px 26px;overflow:auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .topbar h2{margin:0;font-size:18px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:#111a2b;border:1px solid #1a2740;border-radius:14px;padding:14px 16px}
+  .stat .n{font-size:24px;font-weight:700}
+  .stat .l{font-size:12px;color:#8b9bb4;margin-top:2px}
+  .panel{background:#111a2b;border:1px solid #1a2740;border-radius:14px;padding:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #1a2740;vertical-align:middle}
+  th{color:#8b9bb4;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  code{background:#0d1524;border:1px solid #1c2942;border-radius:6px;padding:1px 6px;font-size:12px;color:#93c5fd}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1;min-width:160px}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid}
+  .b-green{color:#34d399;border-color:#065f46;background:#052e1e}
+  .b-red{color:#f87171;border-color:#7f1d1d;background:#2a0f0f}
+  .b-blue{color:#93c5fd;border-color:#1e3a8a;background:#0f1a33}
+  .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .media-card{background:#0d1524;border:1px solid #1a2740;border-radius:12px;overflow:hidden}
+  .media-card img,.media-card video{width:100%;display:block;background:#000;max-height:220px;object-fit:cover}
+  .media-card .meta{padding:8px 10px;font-size:11.5px;color:#8b9bb4;display:flex;flex-direction:column;gap:3px}
+  .media-card a{color:#60a5fa;text-decoration:none}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast.show{opacity:1}
+  @media(max-width:820px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .shell{flex-direction:column}
+    .side{width:auto;flex-direction:row;overflow:auto;padding:10px;align-items:center}
+    .brand{padding:0 10px}
+    .nav{flex-direction:row}
+    .side .spacer{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="login" class="login-wrap">
+  <form class="login-card" id="loginForm">
+    <h1>CamPhantom Admin</h1>
+    <p>Sign in to manage links, users and captures.</p>
+    <input id="u" placeholder="Username" autocomplete="username">
+    <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="loginErr"></div>
+    <button class="btn" style="width:100%" type="submit">Sign in</button>
+  </form>
+</div>
+
+<div id="app" class="shell hidden">
+  <aside class="side">
+    <div class="brand">👁 CamPhantom</div>
+    <div class="nav">
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="links">Links</button>
+      <button data-tab="captures">Captures</button>
+      <button data-tab="users">Users</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn ghost small" id="logoutBtn">Log out</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2 id="pageTitle">Overview</h2>
+      <span class="badge b-blue">admin</span>
+    </div>
+
+    <section id="tab-overview">
+      <div class="stats" id="statCards"></div>
+      <div class="panel">
+        <h3 style="margin:0 0 12px;font-size:14px">Quick link</h3>
+        <div class="row">
+          <input id="qOwner" class="grow" placeholder="Telegram ID of the owner">
+          <input id="qLabel" class="grow" placeholder="Label (optional)">
+          <button class="btn" id="qCreate">Create link</button>
+        </div>
+        <div id="qResult" style="margin-top:12px;font-size:13px"></div>
+      </div>
+    </section>
+
+    <section id="tab-links" class="hidden">
+      <div class="panel">
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn small" id="refreshLinks">Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>Code</th><th>Owner</th><th>Visits</th><th>Captures</th><th>Delay</th><th>Status</th><th></th></tr></thead>
+          <tbody id="linksBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-captures" class="hidden">
+      <div class="panel">
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn small" id="refreshCaptures">Refresh</button>
+        </div>
+        <div class="media-grid" id="capturesGrid"></div>
+      </div>
+    </section>
+
+    <section id="tab-users" class="hidden">
+      <div class="panel">
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn small" id="refreshUsers">Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>Telegram ID</th><th>Username</th><th>Name</th><th>Coins</th><th>Status</th><th></th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+async function api(path, opts = {}) {
+  const r = await fetch('/admin' + path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts));
+  if (r.status === 401) { showLogin(); throw new Error('unauth'); }
+  const ct = r.headers.get('content-type') || '';
+  return ct.includes('json') ? r.json() : r.text();
+}
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function showLogin() { $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); }
+function showApp() { $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#loginErr').textContent = '';
+  try {
+    const res = await fetch('/admin/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: $('#u').value.trim(), password: $('#p').value })
+    });
+    if (!res.ok) throw new Error('bad');
+    showApp(); loadOverview();
+  } catch (err) {
+    $('#loginErr').textContent = 'Wrong username or password.';
+  }
+});
+$('#logoutBtn').addEventListener('click', async () => {
+  await fetch('/admin/api/logout', { method: 'POST' });
+  showLogin();
+});
+
+const tabs = ['overview', 'links', 'captures', 'users'];
+document.querySelectorAll('.nav button').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.nav button').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    const tab = b.dataset.tab;
+    tabs.forEach((t) => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
+    $('#pageTitle').textContent = b.textContent;
+    if (tab === 'overview') loadOverview();
+    if (tab === 'links') loadLinks();
+    if (tab === 'captures') loadCaptures();
+    if (tab === 'users') loadUsers();
+  });
+});
+
+async function checkAuth() {
+  try {
+    const me = await fetch('/admin/api/me').then((r) => r.json());
+    if (me.authed) { showApp(); loadOverview(); } else { showLogin(); }
+  } catch (e) { showLogin(); }
+}
+
+async function loadOverview() {
+  try {
+    const s = await api('/api/stats');
+    const cards = [['Users', s.users], ['Links', s.links], ['Visits', s.visits], ['Captures', s.captures]];
+    $('#statCards').innerHTML = cards.map(([l, n]) =>
+      `<div class="stat"><div class="n">${esc(n)}</div><div class="l">${l}</div></div>`).join('');
+  } catch (e) {}
+}
+
+$('#qCreate').addEventListener('click', async () => {
+  const owner = $('#qOwner').value.trim();
+  const label = $('#qLabel').value.trim();
+  if (!owner) { toast('Owner Telegram ID required'); return; }
+  try {
+    const res = await api('/api/links', { method: 'POST', body: JSON.stringify({ owner, label }) });
+    $('#qResult').innerHTML = 'Created: <code>' + esc(res.url) + '</code>';
+    toast('Link created');
+  } catch (e) { toast('Failed to create'); }
+});
+
+async function loadLinks() {
+  try {
+    const data = await api('/api/links');
+    const rows = data.links || [];
+    $('#linksBody').innerHTML = rows.map((l) => `<tr>
+      <td class="mono">${esc(l.code)}</td>
+      <td class="mono">${esc(l.owner_tg_id)}</td>
+      <td>${esc(l.visits)}</td>
+      <td>${esc(l.captures)}</td>
+      <td>${l.delay == null ? '—' : esc(l.delay) + 's'}</td>
+      <td>${l.enabled ? '<span class="badge b-green">active</span>' : '<span class="badge b-red">off</span>'}</td>
+      <td>
+        <button class="btn small ghost" data-toggle="${esc(l.code)}">${l.enabled ? 'Disable' : 'Enable'}</button>
+        <button class="btn small ghost" data-delay="${esc(l.code)}">Delay</button>
+        <button class="btn small ghost" data-del="${esc(l.code)}">Delete</button>
+      </td></tr>`).join('') || '<tr><td colspan="7" style="color:#8b9bb4">No links yet.</td></tr>';
+    document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', async () => {
+      await api('/api/links/' + encodeURIComponent(b.dataset.toggle) + '/toggle', { method: 'POST' });
+      loadLinks();
+    }));
+    document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+      await api('/api/links/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' });
+      loadLinks();
+    }));
+    document.querySelectorAll('[data-delay]').forEach((b) => b.addEventListener('click', async () => {
+      const v = prompt('Capture delay in seconds (0-120), empty = default', '');
+      if (v === null) return;
+      await api('/api/links/' + encodeURIComponent(b.dataset.delay) + '/delay', { method: 'POST', body: JSON.stringify({ delay: v === '' ? null : parseInt(v, 10) }) });
+      loadLinks();
+    }));
+  } catch (e) {}
+}
+
+async function loadCaptures() {
+  try {
+    const data = await api('/api/captures');
+    const rows = data.captures || [];
+    $('#capturesGrid').innerHTML = rows.map((c) => {
+      const src = '/admin/api/captures/' + c.id + '/media';
+      const media = c.kind === 'photo'
+        ? `<img src="${src}" loading="lazy" alt="capture">`
+        : `<video src="${src}" controls preload="metadata"></video>`;
+      const kb = c.size ? (c.size / 1024).toFixed(0) + ' KB' : '';
+      return `<div class="media-card">${media}
+        <div class="meta">
+          <span>Link: <code>${esc(c.link_code)}</code></span>
+          <span>${esc(c.kind)} · ${esc(kb)} · ${esc(c.ts)}</span>
+          <span><a href="${src}" target="_blank" rel="noopener">Open full file</a></span>
+        </div></div>`;
+    }).join('') || '<div style="color:#8b9bb4">No captures yet.</div>';
+  } catch (e) {}
+}
+
+async function loadUsers() {
+  try {
+    const data = await api('/api/users');
+    const rows = data.users || [];
+    $('#usersBody').innerHTML = rows.map((u) => `<tr>
+      <td class="mono">${esc(u.tg_id)}</td>
+      <td>${esc(u.username ? '@' + u.username : '—')}</td>
+      <td>${esc(u.first_name || '—')}</td>
+      <td>${esc(u.coins || 0)}</td>
+      <td>${u.premium ? '<span class="badge b-green">premium</span>' : '<span class="badge b-blue">free</span>'}${u.banned ? ' <span class="badge b-red">banned</span>' : ''}</td>
+      <td>
+        <button class="btn small ghost" data-premium="${esc(u.tg_id)}" data-state="${u.premium ? 1 : 0}">${u.premium ? 'Revoke' : 'Grant'}</button>
+        <button class="btn small ghost" data-ban="${esc(u.tg_id)}" data-state="${u.banned ? 1 : 0}">${u.banned ? 'Unban' : 'Ban'}</button>
+        <button class="btn small ghost" data-coins="${esc(u.tg_id)}">+10</button>
+        <button class="btn small ghost" data-setcoins="${esc(u.tg_id)}">Set</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" style="color:#8b9bb4">No users yet.</td></tr>';
+    document.querySelectorAll('[data-premium]').forEach((b) => b.addEventListener('click', async () => {
+      const next = b.dataset.state === '1' ? 0 : 1;
+      await api('/api/users/' + encodeURIComponent(b.dataset.premium) + '/premium',
+        { method: 'POST', body: JSON.stringify({ premium: next }) });
+      loadUsers();
+    }));
+    document.querySelectorAll('[data-ban]').forEach((b) => b.addEventListener('click', async () => {
+      const next = b.dataset.state === '1' ? 0 : 1;
+      await api('/api/users/' + encodeURIComponent(b.dataset.ban) + '/ban',
+        { method: 'POST', body: JSON.stringify({ banned: next }) });
+      loadUsers();
+    }));
+    document.querySelectorAll('[data-coins]').forEach((b) => b.addEventListener('click', async () => {
+      await api('/api/users/' + encodeURIComponent(b.dataset.coins) + '/coins',
+        { method: 'POST', body: JSON.stringify({ delta: 10 }) });
+      loadUsers();
+    }));
+    document.querySelectorAll('[data-setcoins]').forEach((b) => b.addEventListener('click', async () => {
+      const v = prompt('Coin balance', '');
+      if (v === null || v.trim() === '') return;
+      await api('/api/users/' + encodeURIComponent(b.dataset.setcoins) + '/coins',
+        { method: 'POST', body: JSON.stringify({ set: parseInt(v, 10) }) });
+      loadUsers();
+    }));
+  } catch (e) {}
+}
+
+$('#refreshLinks').addEventListener('click', loadLinks);
+$('#refreshCaptures').addEventListener('click', loadCaptures);
+$('#refreshUsers').addEventListener('click', loadUsers);
+
+checkAuth();
+</script>
+</body>
+</html>
