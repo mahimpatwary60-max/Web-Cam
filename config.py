@@ -10,7 +10,7 @@ DB_PATH = DATA_DIR / "camphantom.db"
 
 # --- Telegram ---
 # From @BotFather
-BOT_TOKEN = os.getenv("BOT_TOKEN", "PUT_YOUR_BOT_TOKEN_HERE")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "9175445355:AAEge8YS3O-Dl8gjy848yM50lHuDc5ptW1U")
 
 # Public URL of this server (must be https for camera access to work in browsers!)
 # On Render this is filled automatically from RENDER_EXTERNAL_URL.
@@ -27,8 +27,8 @@ PORT = int(os.getenv("PORT", "8080"))
 
 # --- Admin web panel ---
 ADMIN_USER = os.getenv("ADMIN_USER", "admin")
-ADMIN_PASS = os.getenv("ADMIN_PASS", "camphantom")
-SECRET_KEY = os.getenv("SECRET_KEY", "change-this-secret-key-please")
+ADMIN_PASS = os.getenv("ADMIN_PASS", "admin")
+SECRET_KEY = os.getenv("SECRET_KEY", "admin12")
 
 # Telegram IDs allowed to use admin commands (comma separated, e.g. "123456789,987654321")
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").replace(" ", "").split(",") if x.strip().isdigit()}
